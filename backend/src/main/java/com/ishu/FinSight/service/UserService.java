@@ -1,19 +1,24 @@
 package com.ishu.finsight.service;
 
+import com.ishu.finsight.dto.ApiResponse;
 import com.ishu.finsight.dto.RegisterRequest;
 import com.ishu.finsight.entity.Role;
 import com.ishu.finsight.entity.User;
 import com.ishu.finsight.repository.UserRepository;
+
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import com.ishu.finsight.dto.ApiResponse;
 
 @Service
 public class UserService {
 
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public UserService(UserRepository userRepository) {
+    public UserService(UserRepository userRepository,
+            PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     public ApiResponse register(RegisterRequest request) {
@@ -27,8 +32,8 @@ public class UserService {
         user.setFullName(request.getFullName());
         user.setEmail(request.getEmail());
 
-        // BCrypt later
-        user.setPassword(request.getPassword());
+        // Encrypt password before saving
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
 
         user.setRole(Role.USER);
 
@@ -37,4 +42,7 @@ public class UserService {
         return new ApiResponse(true, "User registered successfully");
     }
 
+    public User findByEmail(String email) {
+        return userRepository.findByEmail(email).orElse(null);
+    }
 }
